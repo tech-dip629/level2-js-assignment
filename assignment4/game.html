@@ -322,14 +322,16 @@
                 scoreDisplay.innerHTML = score
                 
 
-                randomNumber = Math.floor(Math.random() * 10) + 1
+                // randomNumber = Math.floor(Math.random() * 10) + 1
                 userInput.value = ''
-                console.log(randomNumber)
+                
             } else {
 
-                messageBox.innerHTML = 'Ooh you are wrong, try again!'
+                messageBox.innerHTML = `Ooh you are wrong,  the correcr number is ${randomNumber}`
                 messageBox.style.background = 'linear-gradient(135deg, #eb3349 0%, #f45c43 100%)'
                 userInput.value = ''
+                randomNumber = Math.floor(Math.random() * 10) + 1
+
             }
         }
     </script>
