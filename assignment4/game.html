@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guessing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0a0e27;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 255, 200, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(255, 0, 150, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            background: linear-gradient(135deg, #0f1535 0%, #1a1a3e 100%);
+            padding: 45px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3),
+                        inset 0 0 30px rgba(0, 255, 255, 0.05);
+        }
+
+        h1 {
+            color: #00ffff;
+            margin-bottom: 8px;
+            font-size: 2.2em;
+            font-weight: 900;
+            text-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+            letter-spacing: 3px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        .subtitle {
+            color: #ff00ff;
+            font-size: 0.85em;
+            margin-bottom: 35px;
+            font-weight: 600;
+            text-shadow: 0 0 10px #ff00ff;
+            letter-spacing: 2px;
+        }
+
+        .game-section {
+            background: rgba(10, 14, 39, 0.6);
+            padding: 35px;
+            border-radius: 12px;
+            border: 1px solid #00ffff;
+            box-shadow: inset 0 0 20px rgba(0, 255, 255, 0.1);
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, rgba(0, 255, 200, 0.15) 0%, rgba(255, 0, 150, 0.15) 100%);
+            color: #00ffff;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.3);
+        }
+
+        .score-label {
+            font-size: 0.75em;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        .score-number {
+            font-size: 3.5em;
+            font-weight: 900;
+            color: #ff00ff;
+            text-shadow: 0 0 20px #ff00ff;
+        }
+
+        .message-box {
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 255, 255, 0.1);
+            color: #00ffff;
+            font-size: 1.1em;
+            font-weight: 700;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            transition: all 0.4s ease;
+            line-height: 1.4;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        .message-box.correct {
+            background: rgba(0, 255, 100, 0.2);
+            border-color: #00ff64;
+            color: #00ff64;
+            box-shadow: 0 0 30px rgba(0, 255, 100, 0.5);
+            text-shadow: 0 0 15px #00ff64;
+            animation: successPulse 0.6s ease;
+        }
+
+        .message-box.wrong {
+            background: rgba(255, 0, 100, 0.2);
+            border-color: #ff0064;
+            color: #ff0064;
+            box-shadow: 0 0 30px rgba(255, 0, 100, 0.5);
+            text-shadow: 0 0 15px #ff0064;
+            animation: errorShake 0.4s ease;
+        }
+
+        .input-wrapper {
+            margin-bottom: 20px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1.1em;
+            border: 2px solid #ff00ff;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 700;
+            color: #00ffff;
+            background: rgba(10, 14, 39, 0.8);
+            letter-spacing: 1px;
+            font-family: 'Courier New', monospace;
+        }
+
+        input[type="number"]:focus {
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6),
+                        0 0 40px rgba(255, 0, 150, 0.3);
+            background: rgba(10, 14, 39, 0.95);
+        }
+
+        input[type="number"]::placeholder {
+            color: #666;
+            font-weight: 600;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            font-size: 1em;
+            font-weight: 700;
+            color: #0a0e27;
+            background: linear-gradient(135deg, #00ffff 0%, #ff00ff 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: left 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.7),
+                        0 0 20px rgba(255, 0, 150, 0.5);
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Animations */
+        @keyframes glow {
+            0%, 100% {
+                text-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+            }
+            50% {
+                text-shadow: 0 0 30px #00ffff, 0 0 60px #ff00ff;
+            }
+        }
+
+        @keyframes successPulse {
+            0% {
+                transform: scale(0.95);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes errorShake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-8px);
+            }
+            75% {
+                transform: translateX(8px);
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            .container {
+                padding: 35px 25px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .score-number {
+                font-size: 2.8em;
+            }
+
+            .message-box {
+                font-size: 1em;
+                min-height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯</h1>
+        <p class="subtitle">[ PICK YOUR NUMBER ]</p>
+        
+        <div class="game-section">
+            <div class="score-card">
+                <div class="score-label">>>> SCORE <<<</div>
+                <div class="score-number" id="scoreDisplay">0</div>
+            </div>
+
+            <div class="message-box" id="messageBox">
+                Pick a number from 1-10
+            </div>
+
+            <div class="input-wrapper">
+                <input type="number" id="userInput" placeholder="?" min="1" max="10">
+            </div>
+
+            <button onclick="checkGuess()">→ GUESS NOW ←</button>
+        </div>
+    </div>
+
+    <script>
+        
+        let randomNumber = Math.floor(Math.random() * 10) + 1
+        
+
+        let score = 0
+        
+
+        let messageBox = document.getElementById('messageBox')
+        let userInput = document.getElementById('userInput')
+        let scoreDisplay = document.getElementById('scoreDisplay')
+
+    
+        console.log(randomNumber)
+
+    
+        function checkGuess() {
+            
+            let userGuess = +userInput.value
+            
+
+            if (userGuess === randomNumber) {
+        
+                messageBox.innerHTML = 'Congratulations! You are correct!'
+                messageBox.style.background = 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)'
+                score++
+                scoreDisplay.innerHTML = score
+                
+
+                randomNumber = Math.floor(Math.random() * 10) + 1
+                userInput.value = ''
+                console.log(randomNumber)
+            } else {
+
+                messageBox.innerHTML = 'Ooh you are wrong, try again!'
+                messageBox.style.background = 'linear-gradient(135deg, #eb3349 0%, #f45c43 100%)'
+                userInput.value = ''
+            }
+        }
+    </script>
+</body>
+</html>
